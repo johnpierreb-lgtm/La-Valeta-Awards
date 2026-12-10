@@ -42,6 +42,14 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .winner-card{background:#FFF8E6;border:2px solid #FFD700;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center}
 .winner-card b{color:#C1272D;font-size:16px}
 .music-note{font-size:11px;color:#888;text-align:center;margin-top:4px}
+/* BUSCADOR */
+.search-wrap{position:relative}
+.suggest{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.15);z-index:10;max-height:200px;overflow-y:auto;display:none}
+.suggest-item{padding:12px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid #f0f0f0}
+.suggest-item:hover,.suggest-item.active{background:#FFF8E6}
+.suggest-item b{color:#C1272D}
+.suggest-empty{padding:12px;text-align:center;color:#888;font-size:13px}
+.search-hint{font-size:11px;color:#888;margin-top:4px}
 </style>
 </head>
 <body>
@@ -66,19 +74,24 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     </div>
     <div id="formInicio">
       <h3 style="text-align:center">🏆 ¡Es hora de votar! 🏆</h3>
-      <p style="color:#666;font-size:14px;text-align:center">Escribe tu nombre y luego nomina a quien tú quieras en cada categoría. ¡No hay lista, tú decides!</p>
+      <p style="color:#666;font-size:14px;text-align:center">Escribe tu nombre y luego nomina a quien tú quieras en cada categoría.</p>
       <label style="font-weight:800;font-size:14px;display:block;margin-top:14px">👤 Tu nombre como aparece en Teams</label>
-      <input id="nombre" placeholder="Ej: John Pierre Barandiaran" autocomplete="off">
+      <div class="search-wrap">
+        <input id="nombre" placeholder="Ej: John Pierre Barandiaran" autocomplete="off">
+        <div class="suggest" id="suggest-nombre"></div>
+      </div>
+      <div class="search-hint">🔍 Escribe y elige de la lista, o escribe manual si no aparece.</div>
       <div class="teams-hint">⚠️ <b>IMPORTANTE:</b> Coloca tu nombre <b>exactamente como aparece en Teams</b>. No puedes votarte a ti mismo.</div>
       <button class="btn btn-red" id="btnStart">🗳️ EMPEZAR A VOTAR 🎵</button>
       <p class="music-note">🎵 Al hacer click sonará la música de votación</p>
       <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
       <div class="rules-box">
         <h3>📖 CÓMO VOTAR</h3>
-        <p>✍️ <b>Escribe el nombre:</b> No hay lista, escribe el nombre de la persona que tú creas que merece el premio, también como aparece en Teams.</p>
+        <p>🔍 <b>Busca:</b> Escribe el nombre y elige de la lista de Teams que te aparece.</p>
+        <p>✍️ <b>O escribe manual:</b> Si no aparece, puedes escribirlo tú.</p>
         <p>🚫 <b>No puedes votarte a ti mismo</b> en ninguna categoría.</p>
         <p>🏆 <b>10 categorías:</b> Tienes que completar las 10 para enviar tu voto.</p>
-        <p>🔒 <b>Solo 1 voto</b> por persona. No puedes votar 2 veces.</p>
+        <p>🔒 <b>Solo 1 voto</b> por persona.</p>
         <p>📅 <b>Solo 12 de Diciembre</b> hasta las 11:59 PM.</p>
         <p>🎉 <b>Resultados:</b> Se revelan a medianoche, haciendo click en Ganadores.</p>
       </div>
@@ -97,7 +110,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D"><span>🗳️ Tu Votación</span><span id="infoNombre"></span></div>
     <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
     <p style="text-align:center;font-weight:800;margin:0" id="progressText">0 / 10 completadas</p>
-    <p style="text-align:center;color:#888;font-size:12px">Escribe el nombre de la persona que nominas. No puedes ponerte a ti mismo.</p>
+    <p style="text-align:center;color:#888;font-size:12px">🔍 Escribe para buscar en la lista de Teams, o escribe manual.</p>
     <div id="cats"></div>
     <button class="btn btn-green" id="btnEnviar" disabled>🏆 ENVIAR MIS 10 VOTOS</button>
     <button class="btn btn-white" id="btnVolver">⬅ Volver</button>
@@ -117,6 +130,15 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
+// ===== PEGA AQUÍ TU LISTA DE TEAMS COMPLETA - 1 NOMBRE POR LÍNEA ENTRE COMILLAS =====
+// Ejemplo: "Robert Martinez", "Maria Lopez",
+const TEAMS_LIST = [
+"Robert Martinez",
+"John Pierre Barandiaran",
+"Maria Lopez",
+"Ana Torres"
+];
+
 const CATEGORIAS = [
   { id:"Human Google", emoji:"🔎", titulo:"Human Google", desc:"La persona que sabe todo. Le preguntas algo y ya tiene la respuesta." },
   { id:"Spreadsheet Wizard", emoji:"🧙", titulo:"Spreadsheet Wizard", desc:"La persona experta en Excel. Hace fórmulas que nadie entiende pero funcionan." },
@@ -130,80 +152,104 @@ const CATEGORIAS = [
   { id:"Tea Spiller", emoji:"🍵", titulo:"Tea Spiller", desc:"La persona que sabe todos los chismes antes que nadie. Se entera de todo." }
 ];
 
-// ===== NORMALIZACIÓN INTELIGENTE - OPCIÓN 2 =====
-// Quita tildes, mayúsculas, espacios de más
+// ===== NORMALIZACIÓN + AGRUPACIÓN =====
 function normalizarNombre(str){
   if(!str) return "";
-  return str.toString().toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z ]/g, " ")
-    .replace(/\s+/g, " ").trim();
+  return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
 }
-// Distancia de Levenshtein para detectar Robert vs Roberto
 function distancia(a,b){
-  if(a===b) return 0;
-  if(!a) return b.length; if(!b) return a.length;
-  const m = [];
-  for(let i=0;i<=b.length;i++) m[i]=[i];
-  for(let j=0;j<=a.length;j++) m[0][j]=j;
-  for(let i=1;i<=b.length;i++){
-    for(let j=1;j<=a.length;j++){
-      m[i][j] = Math.min(m[i-1][j]+1, m[i][j-1]+1, m[i-1][j-1] + (b[i-1]===a[j-1]?0:1));
-    }
-  }
+  if(a===b) return 0; if(!a) return b.length; if(!b) return a.length;
+  const m=[]; for(let i=0;i<=b.length;i++) m[i]=[i]; for(let j=0;j<=a.length;j++) m[0][j]=j;
+  for(let i=1;i<=b.length;i++){ for(let j=1;j<=a.length;j++){ m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(b[i-1]===a[j-1]?0:1)); } }
   return m[b.length][a.length];
 }
-// ¿Son la misma persona? Robert Martinez vs Roberto Martinez = SÍ
-function esMismaPersona(n1, n2){
-  const a = normalizarNombre(n1), b = normalizarNombre(n2);
+function esMismaPersona(n1,n2){
+  const a=normalizarNombre(n1), b=normalizarNombre(n2);
   if(a===b) return true;
-  const pa = a.split(" "), pb = b.split(" ");
-  if(pa.length < 2 || pb.length < 2) return false;
-  // Apellido igual y primer nombre parecido (1-2 letras de diferencia)
-  const apellidoA = pa[pa.length-1], apellidoB = pb[pb.length-1];
-  if(apellidoA !== apellidoB) return false;
-  const dist = distancia(pa[0], pb[0]);
-  // Robert (6) vs Roberto (7) = distancia 1 -> misma persona
-  // Maria vs Mario = distancia 1 -> misma persona
-  if(dist <= 2 && Math.abs(pa[0].length - pb[0].length) <= 2) return true;
-  // Si primer nombre es abreviación: Rob vs Robert
-  if(pa[0].length >= 3 && pb[0].length >= 3 && (pa[0].startsWith(pb[0]) || pb[0].startsWith(pa[0]))) return true;
+  const pa=a.split(" "), pb=b.split(" ");
+  if(pa.length<2 || pb.length<2) return false;
+  if(pa[pa.length-1]!==pb[pb.length-1]) return false;
+  const dist=distancia(pa[0],pb[0]);
+  if(dist<=2 && Math.abs(pa[0].length-pb[0].length)<=2) return true;
+  if(pa[0].length>=3 && pb[0].length>=3 && (pa[0].startsWith(pb[0])||pb[0].startsWith(pa[0]))) return true;
   return false;
 }
-// Agrupa votos: junta los que son la misma persona
 function agruparVotos(listaNombres){
-  const grupos = []; // [{display, votos, variantes}]
+  const grupos=[];
   listaNombres.forEach(nombreOriginal=>{
-    let encontrado = null;
-    for(let g of grupos){
-      if(esMismaPersona(g.display, nombreOriginal)){
-        encontrado = g; break;
-      }
-    }
-    if(encontrado){
-      encontrado.votos++;
-      // Nos quedamos con la versión más larga / más completa como nombre oficial
-      // Ej: Si tenemos "Robert Martinez" (2) y llega "Roberto Martinez", nos quedamos con Roberto por ser más completo
-      // Pero si ya tenemos 2 de Robert y 1 de Roberto, mostramos Robert porque es el más votado
-      encontrado.variantes.push(nombreOriginal);
-    } else {
-      grupos.push({display: nombreOriginal.trim(), votos: 1, variantes: [nombreOriginal]});
-    }
+    let encontrado=null;
+    for(let g of grupos){ if(esMismaPersona(g.display,nombreOriginal)){ encontrado=g; break; } }
+    if(encontrado){ encontrado.votos++; encontrado.variantes.push(nombreOriginal); }
+    else grupos.push({display:nombreOriginal.trim(), votos:1, variantes:[nombreOriginal]});
   });
-  // Elegir el nombre a mostrar: el que más se repitió dentro del grupo
   grupos.forEach(g=>{
-    const conteoVariantes = {};
-    g.variantes.forEach(v=>{ conteoVariantes[v.trim()] = (conteoVariantes[v.trim()]||0)+1; });
-    let mejor = g.display, mejorCount = 0;
-    for(let k in conteoVariantes){ if(conteoVariantes[k] > mejorCount){ mejorCount = conteoVariantes[k]; mejor = k; } }
-    g.display = mejor;
+    const conteo={}; g.variantes.forEach(v=>{ conteo[v.trim()]=(conteo[v.trim()]||0)+1; });
+    let mejor=g.display, mc=0; for(let k in conteo){ if(conteo[k]>mc){ mc=conteo[k]; mejor=k; } } g.display=mejor;
   });
-  return grupos.sort((a,b)=> b.votos - a.votos);
+  return grupos.sort((a,b)=>b.votos-a.votos);
+}
+// ===== CORREGIR A NOMBRE OFICIAL DE TEAMS =====
+function corregirATeams(nombreEscrito){
+  if(!nombreEscrito) return nombreEscrito;
+  // 1. Coincidencia exacta
+  const exacto = TEAMS_LIST.find(n=>normalizarNombre(n)===normalizarNombre(nombreEscrito));
+  if(exacto) return exacto;
+  // 2. Es la misma persona por similitud
+  const parecido = TEAMS_LIST.find(n=>esMismaPersona(n, nombreEscrito));
+  if(parecido) return parecido;
+  // 3. Si no está en la lista, lo dejamos como lo escribió (manual)
+  return nombreEscrito.trim();
+}
+
+// ===== BUSCADOR =====
+function buscarEnLista(texto){
+  const q = normalizarNombre(texto);
+  if(!q || q.length < 2) return [];
+  // Busca por cualquier parte: "mart" encuentra "Robert Martinez", "mar" encuentra "Maria"
+  return TEAMS_LIST.filter(n=>{
+    const norm = normalizarNombre(n);
+    // Coincide si todas las palabras que escribió están dentro del nombre
+    return q.split(" ").every(pal=> norm.includes(pal));
+  }).slice(0,8);
+}
+function crearBuscador(inputEl, suggestEl, onSelect){
+  inputEl.addEventListener('input', ()=>{
+    const val = inputEl.value;
+    const resultados = buscarEnLista(val);
+    if(val.trim().length < 2 || resultados.length===0){
+      if(val.trim().length >= 2 && resultados.length===0){
+        suggestEl.innerHTML = '<div class="suggest-empty">No está en la lista. Puedes escribirlo manual ✍️</div>';
+        suggestEl.style.display='block';
+      } else suggestEl.style.display='none';
+      if(onSelect) onSelect(null);
+      return;
+    }
+    suggestEl.innerHTML = resultados.map(n=>{
+      const q = normalizarNombre(val);
+      let display = n;
+      return `<div class="suggest-item" data-nombre="${n.replace(/"/g,'&quot;')}">👤 ${display}</div>`;
+    }).join('');
+    suggestEl.style.display='block';
+    suggestEl.querySelectorAll('.suggest-item').forEach(item=>{
+      item.addEventListener('click', ()=>{
+        inputEl.value = item.dataset.nombre;
+        suggestEl.style.display='none';
+        inputEl.dispatchEvent(new Event('input'));
+        if(onSelect) onSelect(item.dataset.nombre);
+      });
+    });
+  });
+  inputEl.addEventListener('focus', ()=>{
+    if(inputEl.value.trim().length >= 2) inputEl.dispatchEvent(new Event('input'));
+  });
+  document.addEventListener('click', (e)=>{
+    if(!inputEl.parentElement.contains(e.target)) suggestEl.style.display='none';
+  });
 }
 
 const songVotar = document.getElementById('songVotar');
 const songGanadores = document.getElementById('songGanadores');
-songVotar.volume = 0.4; songGanadores.volume = 0.4;
+songVotar.volume=0.4; songGanadores.volume=0.4;
 function pararMusica(){ songVotar.pause(); songGanadores.pause(); }
 function sonarVotar(){ pararMusica(); songVotar.currentTime=0; songVotar.play().catch(()=>{}); }
 function sonarGanadores(){ pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
@@ -216,87 +262,57 @@ async function enviarASheet(payload){
 }
 
 (function(){
-  const cont = document.getElementById('nieve');
-  const copos = ['❄','❅','❆'];
-  for(let i=0;i<15;i++){
-    const s = document.createElement('div');
-    s.className='snowflake';
-    s.textContent = copos[Math.floor(Math.random()*copos.length)];
-    s.style.left = Math.random()*100 + 'vw';
-    s.style.fontSize = (10 + Math.random()*12) + 'px';
-    s.style.opacity = (0.4 + Math.random()*0.5);
-    s.style.animationDuration = (6 + Math.random()*6) + 's';
-    s.style.animationDelay = (Math.random()*5) + 's';
-    cont.appendChild(s);
-  }
+  const cont=document.getElementById('nieve'); const copos=['❄','❅','❆'];
+  for(let i=0;i<15;i++){ const s=document.createElement('div'); s.className='snowflake'; s.textContent=copos[Math.floor(Math.random()*copos.length)]; s.style.left=Math.random()*100+'vw'; s.style.fontSize=(10+Math.random()*12)+'px'; s.style.opacity=(0.4+Math.random()*0.5); s.style.animationDuration=(6+Math.random()*6)+'s'; s.style.animationDelay=(Math.random()*5)+'s'; cont.appendChild(s); }
 })();
 function lanzarConfetti(){
-  const colores=['#C1272D','#2EB872','#FFD700','#0F1E3D','#FF69B4'];
-  const box=document.getElementById('confettiBox');
-  for(let i=0;i<80;i++){
-    const c=document.createElement('div');
-    c.className='confetti';
-    c.style.left=Math.random()*100+'vw';
-    c.style.background=colores[Math.floor(Math.random()*colores.length)];
-    c.style.animationDuration=(2+Math.random()*2)+'s';
-    c.style.borderRadius=Math.random()>0.5?'50%':'0';
-    box.appendChild(c);
-    setTimeout(()=>c.remove(),4000);
-  }
+  const colores=['#C1272D','#2EB872','#FFD700','#0F1E3D','#FF69B4']; const box=document.getElementById('confettiBox');
+  for(let i=0;i<80;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=Math.random()*100+'vw'; c.style.background=colores[Math.floor(Math.random()*colores.length)]; c.style.animationDuration=(2+Math.random()*2)+'s'; c.style.borderRadius=Math.random()>0.5?'50%':'0'; box.appendChild(c); setTimeout(()=>c.remove(),4000); }
 }
-
 function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
 function estadoConcurso(){
   if(MODO_TEST) return 'ABIERTO';
-  const h = horaPeru();
-  if(h.getDate()===12 && h.getMonth()===11) return 'ABIERTO';
-  if(h < new Date(h.getFullYear(),11,12)) return 'NO_ABRE';
-  return 'CERRADO';
+  const h=horaPeru(); if(h.getDate()===12 && h.getMonth()===11) return 'ABIERTO'; if(h < new Date(h.getFullYear(),11,12)) return 'NO_ABRE'; return 'CERRADO';
 }
 function esMedianocheGanadores(){
-  if(MODO_TEST) return true;
-  const h = horaPeru();
-  const medianoche = new Date(h.getFullYear(),11,13,0,0,0);
-  return h >= medianoche;
+  if(MODO_TEST) return true; const h=horaPeru(); const medianoche=new Date(h.getFullYear(),11,13,0,0,0); return h>=medianoche;
 }
 function actualizarCountdown(){
-  const estado = estadoConcurso();
-  const el = document.getElementById('countdown');
+  const estado=estadoConcurso(); const el=document.getElementById('countdown');
   if(MODO_TEST) document.getElementById('testBadge').style.display='inline-block';
-  if(estado==='ABIERTO'){ el.textContent = MODO_TEST ? '🧪 MODO TEST - Votación abierta para pruebas' : '⏰ Cierra hoy 12 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
+  if(estado==='ABIERTO'){ el.textContent=MODO_TEST?'🧪 MODO TEST - Votación abierta para pruebas':'⏰ Cierra hoy 12 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
   else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 12 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='La votación abre solo el 12 de Diciembre.'; }
   else { el.textContent='⏰ VOTACIÓN CERRADA - 12 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Votación Terminada!'; document.getElementById('textoBloqueo').textContent='Haz click en Ganadores para ver los resultados:'; }
-  if(esMedianocheGanadores()){
-    document.getElementById('ganadoresSection').style.display='block';
-    document.getElementById('ranking').style.display='none';
-  } else {
-    document.getElementById('ganadoresSection').style.display='none';
-  }
+  if(esMedianocheGanadores()){ document.getElementById('ganadoresSection').style.display='block'; document.getElementById('ranking').style.display='none'; } else { document.getElementById('ganadoresSection').style.display='none'; }
 }
 actualizarCountdown(); setInterval(actualizarCountdown,1000);
 
 let nombre="", votos={};
+// Buscador para tu propio nombre
+crearBuscador(document.getElementById('nombre'), document.getElementById('suggest-nombre'));
 
 function renderCats(){
-  const cont=document.getElementById('cats');
-  cont.innerHTML='';
+  const cont=document.getElementById('cats'); cont.innerHTML='';
   CATEGORIAS.forEach((cat,i)=>{
-    const div=document.createElement('div');
-    div.className='cat-card'+(votos[cat.id] ? ' filled' : '');
-    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><input id="input-${i}" placeholder="Nombre como aparece en Teams..." value="${votos[cat.id]||''}" autocomplete="off">`;
+    const div=document.createElement('div'); div.className='cat-card'+(votos[cat.id]?' filled':'');
+    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><div class="search-wrap"><input id="input-${i}" placeholder="🔍 Escribe para buscar en Teams..." value="${votos[cat.id]||''}" autocomplete="off"><div class="suggest" id="suggest-${i}"></div></div><div class="search-hint">Escribe y elige de la lista, o escribe manual.</div>`;
     cont.appendChild(div);
-    div.querySelector('input').addEventListener('input', (e)=>{
-      const val=e.target.value.trim();
-      if(val) votos[cat.id]=val; else delete votos[cat.id];
-      div.classList.toggle('filled', !!val);
-      actualizarProgreso();
+    const inputEl = div.querySelector('input'); const suggestEl = div.querySelector('.suggest');
+    crearBuscador(inputEl, suggestEl, (seleccionado)=>{
+      if(seleccionado){ votos[cat.id]=seleccionado; div.classList.add('filled'); actualizarProgreso(); }
     });
-    // Aviso en vivo si se pone a sí mismo
-    div.querySelector('input').addEventListener('blur', (e)=>{
-      if(e.target.value.trim() && esMismaPersona(e.target.value.trim(), nombre)){
-        alert('🚫 No puedes votarte a ti mismo en "'+cat.titulo+'"');
-        e.target.value=''; delete votos[cat.id]; div.classList.remove('filled'); actualizarProgreso();
-      }
+    inputEl.addEventListener('input', ()=>{
+      const val=inputEl.value.trim();
+      if(val) votos[cat.id]=val; else delete votos[cat.id];
+      div.classList.toggle('filled', !!val); actualizarProgreso();
+    });
+    inputEl.addEventListener('blur', ()=>{
+      setTimeout(()=>{
+        if(inputEl.value.trim() && esMismaPersona(inputEl.value.trim(), nombre)){
+          alert('🚫 No puedes votarte a ti mismo en "'+cat.titulo+'"');
+          inputEl.value=''; delete votos[cat.id]; div.classList.remove('filled'); actualizarProgreso();
+        }
+      },200);
     });
   });
   actualizarProgreso();
@@ -310,8 +326,11 @@ function actualizarProgreso(){
 
 document.getElementById('btnStart').onclick = async ()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede votar el 12 de Diciembre'); return; }
-  nombre = document.getElementById('nombre').value.trim();
-  if(nombre.length<3 || !nombre.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
+  let nombreEscrito = document.getElementById('nombre').value.trim();
+  if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
+  // Corrige automáticamente a nombre oficial de Teams si lo encuentra
+  nombre = corregirATeams(nombreEscrito);
+  document.getElementById('nombre').value = nombre;
   if(!MODO_TEST){
     try{
       const r = await fetch(SCRIPT_URL + '?concurso=dia12&check='+encodeURIComponent(nombre)+'&t='+Date.now());
@@ -323,66 +342,57 @@ document.getElementById('btnStart').onclick = async ()=>{
   document.getElementById('s1').classList.remove('active');
   document.getElementById('s2').classList.add('active');
   document.getElementById('infoNombre').textContent = nombre;
-  votos={};
-  renderCats();
+  votos={}; renderCats();
   window.scrollTo({top:0, behavior:'smooth'});
 };
 document.getElementById('btnVolver').onclick = ()=>{ pararMusica(); document.getElementById('s2').classList.remove('active'); document.getElementById('s1').classList.add('active'); };
 
 document.getElementById('btnEnviar').onclick = ()=>{
   if(Object.keys(votos).length < 10){ alert('Completa las 10 categorías'); return; }
+  // Corrige todos los votos a nombre oficial de Teams antes de enviar
+  let votosCorregidos = {};
   for(let cat of CATEGORIAS){
-    if(!votos[cat.id].includes(' ')){ alert('⚠️ En "'+cat.titulo+'" escribe el nombre completo como aparece en Teams'); return; }
-    // BLOQUEO AUTO-VOTO
-    if(esMismaPersona(votos[cat.id], nombre)){
-      alert('🚫 No puedes votarte a ti mismo en "'+cat.titulo+'". Cambia tu voto.');
-      return;
-    }
+    let v = votos[cat.id] || "";
+    if(!v.includes(' ')){ alert('⚠️ En "'+cat.titulo+'" escribe el nombre completo como aparece en Teams'); return; }
+    v = corregirATeams(v);
+    if(esMismaPersona(v, nombre)){ alert('🚫 No puedes votarte a ti mismo en "'+cat.titulo+'". Cambia tu voto.'); return; }
+    votosCorregidos[cat.id]=v;
   }
+  votos = votosCorregidos;
   if(!confirm('¿Ya estás seguro de tus 10 votos? No podrás cambiarlos.')) return;
-  let resumen = '';
+  let resumen='';
   CATEGORIAS.forEach(cat=>{ resumen += cat.titulo + ': ' + votos[cat.id] + ' | '; });
   enviarASheet({tipoConcurso:'DIA12_VOTOS', nombre:nombre, puntaje:10, guess: resumen, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
   document.getElementById('s2').classList.remove('active');
   document.getElementById('s3').classList.add('active');
   document.getElementById('finalMsg').textContent = nombre + ' - ¡Votaste por los 10 premios!';
   document.getElementById('msgGuardado').textContent = '✅ Votos guardados en el Excel';
-  let html='';
-  CATEGORIAS.forEach(cat=>{ html += `<b>${cat.emoji} ${cat.titulo}:</b> ${votos[cat.id]}<br>`; });
+  let html=''; CATEGORIAS.forEach(cat=>{ html += `<b>${cat.emoji} ${cat.titulo}:</b> ${votos[cat.id]}<br>`; });
   document.getElementById('resumenVotos').innerHTML = html;
-  lanzarConfetti();
-  window.scrollTo({top:0, behavior:'smooth'});
+  lanzarConfetti(); window.scrollTo({top:0, behavior:'smooth'});
 };
 
 document.getElementById('btnVerGanadores').onclick = async ()=>{
   if(!esMedianocheGanadores()){ alert('Los ganadores se revelan a medianoche'); return; }
-  sonarGanadores();
-  lanzarConfetti();
-  const box=document.getElementById('listaGanadores');
-  box.style.display='block';
-  box.innerHTML='<p style="text-align:center">🎵 Cargando ganadores...</p>';
+  sonarGanadores(); lanzarConfetti();
+  const box=document.getElementById('listaGanadores'); box.style.display='block'; box.innerHTML='<p style="text-align:center">🎵 Cargando ganadores...</p>';
   try{
     const r=await fetch(SCRIPT_URL+'?concurso=dia12&t='+Date.now());
     let data=await r.json(); if(data.data) data=data.data;
     if(!Array.isArray(data) || data.length===0){ box.innerHTML='<p style="text-align:center;color:#666">Aún no hay votos registrados.</p>'; return; }
-    // Contar con agrupación inteligente
-    let porCategoria = {};
-    CATEGORIAS.forEach(cat=> porCategoria[cat.id] = []);
+    let porCategoria={}; CATEGORIAS.forEach(cat=> porCategoria[cat.id]=[]);
     data.forEach(row=>{
-      const texto = row.guess || row.Guess || row.guessText || '';
+      const texto=row.guess||row.Guess||row.guessText||'';
       CATEGORIAS.forEach(cat=>{
-        const m = texto.match(new RegExp(cat.titulo + ':\\s*([^|]+)'));
-        if(m){
-          const nom = m[1].trim();
-          if(nom) porCategoria[cat.id].push(nom);
-        }
+        const m=texto.match(new RegExp(cat.titulo + ':\\s*([^|]+)'));
+        if(m){ const nom=m[1].trim(); if(nom) porCategoria[cat.id].push(corregirATeams(nom)); }
       });
     });
     let html='<h3 style="text-align:center">🏆 GANADORES - LA VALETA AWARDS 🏆</h3>';
     CATEGORIAS.forEach(cat=>{
-      const grupos = agruparVotos(porCategoria[cat.id]);
-      const ganador = grupos[0] ? grupos[0].display + ' - ' + grupos[0].votos + ' votos' : 'Sin votos aún';
-      const segundo = grupos[1] ? '<div style="font-size:12px;color:#888">2do: '+grupos[1].display+' ('+grupos[1].votos+')</div>' : '';
+      const grupos=agruparVotos(porCategoria[cat.id]);
+      const ganador=grupos[0]?grupos[0].display+' - '+grupos[0].votos+' votos':'Sin votos aún';
+      const segundo=grupos[1]?'<div style="font-size:12px;color:#888">2do: '+grupos[1].display+' ('+grupos[1].votos+')</div>':'';
       html+=`<div class="winner-card"><div style="font-size:28px">${cat.emoji}</div><div style="color:#888;font-size:12px">${cat.titulo}</div><b>👑 ${ganador}</b>${segundo}</div>`;
     });
     box.innerHTML=html;
