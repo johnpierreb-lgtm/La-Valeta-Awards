@@ -42,12 +42,10 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .winner-card{background:#FFF8E6;border:2px solid #FFD700;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center}
 .winner-card b{color:#C1272D;font-size:16px}
 .music-note{font-size:11px;color:#888;text-align:center;margin-top:4px}
-/* BUSCADOR */
 .search-wrap{position:relative}
 .suggest{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.15);z-index:10;max-height:200px;overflow-y:auto;display:none}
 .suggest-item{padding:12px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid #f0f0f0}
 .suggest-item:hover,.suggest-item.active{background:#FFF8E6}
-.suggest-item b{color:#C1272D}
 .suggest-empty{padding:12px;text-align:center;color:#888;font-size:13px}
 .search-hint{font-size:11px;color:#888;margin-top:4px}
 </style>
@@ -77,7 +75,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
       <p style="color:#666;font-size:14px;text-align:center">Escribe tu nombre y luego nomina a quien tú quieras en cada categoría.</p>
       <label style="font-weight:800;font-size:14px;display:block;margin-top:14px">👤 Tu nombre como aparece en Teams</label>
       <div class="search-wrap">
-        <input id="nombre" placeholder="Ej: John Pierre Barandiaran" autocomplete="off">
+        <input id="nombre" placeholder="Ej: John Barandiaran" autocomplete="off">
         <div class="suggest" id="suggest-nombre"></div>
       </div>
       <div class="search-hint">🔍 Escribe y elige de la lista, o escribe manual si no aparece.</div>
@@ -130,13 +128,121 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
-// ===== PEGA AQUÍ TU LISTA DE TEAMS COMPLETA - 1 NOMBRE POR LÍNEA ENTRE COMILLAS =====
-// Ejemplo: "Robert Martinez", "Maria Lopez",
+// ===== LISTA OFICIAL DE TEAMS - 113 NOMBRES - DE TU lista.xlsx =====
 const TEAMS_LIST = [
-"Robert Martinez",
-"John Pierre Barandiaran",
-"Maria Lopez",
-"Ana Torres"
+"Andrea Aliaga",
+"Anggelo Arrestigue",
+"Flavia Maza",
+"Pool Guevara",
+"Lucero Pimentel",
+"Alexis Guevara",
+"Luis García",
+"Fernanda Peña",
+"Nicole Ramos",
+"Luis Bendezu",
+"Antony Torres",
+"Briggite Castillo",
+"Anahi Roa",
+"Brenda Urrea",
+"Carlos Gonzales",
+"Claudia Jurado",
+"Cristian Peña",
+"Harol Liñan",
+"Leylla Zelayaran",
+"Milagros Gonzales",
+"Paola Alva",
+"Pisciel Vargas",
+"Richard Galindo",
+"Robert Caycho",
+"Xiomara Ramirez",
+"Gustavo Maza",
+"Jesus Camacho",
+"Lesly Garcia",
+"Luanda Gonzales",
+"Claudia Carhuatanta",
+"Diego Renato Fiestas",
+"Gianfranco Levano",
+"Carlos Toro",
+"Manuel Sandoval",
+"Alessandro Canto",
+"Angela Garay",
+"Luis Otalora",
+"Estephano Ramos",
+"Cristina Coaguila",
+"Sleyther Valladares",
+"Melany Martinez",
+"Jorge Luis Merino",
+"Camila Flores",
+"Arianna Ramirez",
+"Gabriela Quispe",
+"Jeshua Sotomayor",
+"Coraima Chuquillanqui",
+"Diana Rojas",
+"Franco Landers",
+"Joel Villanueva",
+"Alvaro Puicán",
+"Allison Castillo",
+"Facundo Carrasco",
+"Davianno Vivar",
+"Vanessa López",
+"Alvin Timana",
+"Alejandro Lengua",
+"Dani Paolo Marcilla",
+"Maria del Pilar García",
+"Martin Robles",
+"Diego Guichard",
+"Alejandra Ccorisapra",
+"Alberth Zelayaran",
+"Giuseppe Ciurlizza",
+"Cindy Armas",
+"Gabriela Fiestas",
+"Itamar Lopez",
+"Estefania Roig",
+"Ervin Marinas",
+"Daniel Espejo",
+"Roberto Gavelan",
+"Gabriella Larsson",
+"Linda López",
+"Katherine Yepes",
+"Fabiola Flores",
+"Vanessa Hoyos",
+"Cecilia Urbina",
+"Nadia Laya",
+"Maria Zevallos",
+"Carlos Caro",
+"Mafer Bezada",
+"Gabriela Martinez",
+"Stefanie Sanchez",
+"Alonso Barandiaran",
+"John Barandiaran",
+"Sandra Marca",
+"Tania Caycho",
+"Enrique Checa",
+"Diego Almario",
+"Diego Pashanace",
+"Pamela Chauca",
+"Piero Berrocal",
+"Kassandra Ruiz",
+"Carla Enriquez",
+"Fiorella Vasquez",
+"Rosario Gomez",
+"Brayan Tello",
+"Josue Livia",
+"Jhon Santos",
+"Victor Cardenas",
+"Sayra Cabrera",
+"Patrick Ruiz",
+"Ivette Cornejo",
+"Jairo Bravo",
+"Ximena Villanueva",
+"Alexandra Castillo",
+"Melissa Huamaní",
+"Alessandro Flores",
+"Jean Pierre Mogollon",
+"Nayely Caballero",
+"Eduardo Gallegos",
+"Angel Vergara",
+"Roisa Villanueva"
 ];
 
 const CATEGORIAS = [
@@ -152,7 +258,6 @@ const CATEGORIAS = [
   { id:"Tea Spiller", emoji:"🍵", titulo:"Tea Spiller", desc:"La persona que sabe todos los chismes antes que nadie. Se entera de todo." }
 ];
 
-// ===== NORMALIZACIÓN + AGRUPACIÓN =====
 function normalizarNombre(str){
   if(!str) return "";
   return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
@@ -188,27 +293,19 @@ function agruparVotos(listaNombres){
   });
   return grupos.sort((a,b)=>b.votos-a.votos);
 }
-// ===== CORREGIR A NOMBRE OFICIAL DE TEAMS =====
 function corregirATeams(nombreEscrito){
   if(!nombreEscrito) return nombreEscrito;
-  // 1. Coincidencia exacta
   const exacto = TEAMS_LIST.find(n=>normalizarNombre(n)===normalizarNombre(nombreEscrito));
   if(exacto) return exacto;
-  // 2. Es la misma persona por similitud
   const parecido = TEAMS_LIST.find(n=>esMismaPersona(n, nombreEscrito));
   if(parecido) return parecido;
-  // 3. Si no está en la lista, lo dejamos como lo escribió (manual)
   return nombreEscrito.trim();
 }
-
-// ===== BUSCADOR =====
 function buscarEnLista(texto){
   const q = normalizarNombre(texto);
   if(!q || q.length < 2) return [];
-  // Busca por cualquier parte: "mart" encuentra "Robert Martinez", "mar" encuentra "Maria"
   return TEAMS_LIST.filter(n=>{
     const norm = normalizarNombre(n);
-    // Coincide si todas las palabras que escribió están dentro del nombre
     return q.split(" ").every(pal=> norm.includes(pal));
   }).slice(0,8);
 }
@@ -224,11 +321,7 @@ function crearBuscador(inputEl, suggestEl, onSelect){
       if(onSelect) onSelect(null);
       return;
     }
-    suggestEl.innerHTML = resultados.map(n=>{
-      const q = normalizarNombre(val);
-      let display = n;
-      return `<div class="suggest-item" data-nombre="${n.replace(/"/g,'&quot;')}">👤 ${display}</div>`;
-    }).join('');
+    suggestEl.innerHTML = resultados.map(n=>`<div class="suggest-item" data-nombre="${n.replace(/"/g,'&quot;')}">👤 ${n}</div>`).join('');
     suggestEl.style.display='block';
     suggestEl.querySelectorAll('.suggest-item').forEach(item=>{
       item.addEventListener('click', ()=>{
@@ -239,12 +332,8 @@ function crearBuscador(inputEl, suggestEl, onSelect){
       });
     });
   });
-  inputEl.addEventListener('focus', ()=>{
-    if(inputEl.value.trim().length >= 2) inputEl.dispatchEvent(new Event('input'));
-  });
-  document.addEventListener('click', (e)=>{
-    if(!inputEl.parentElement.contains(e.target)) suggestEl.style.display='none';
-  });
+  inputEl.addEventListener('focus', ()=>{ if(inputEl.value.trim().length >= 2) inputEl.dispatchEvent(new Event('input')); });
+  document.addEventListener('click', (e)=>{ if(!inputEl.parentElement.contains(e.target)) suggestEl.style.display='none'; });
 }
 
 const songVotar = document.getElementById('songVotar');
@@ -260,7 +349,6 @@ async function enviarASheet(payload){
     fetch(url, {mode:'no-cors', keepalive:true}).catch(()=>{});
   }catch(e){}
 }
-
 (function(){
   const cont=document.getElementById('nieve'); const copos=['❄','❅','❆'];
   for(let i=0;i<15;i++){ const s=document.createElement('div'); s.className='snowflake'; s.textContent=copos[Math.floor(Math.random()*copos.length)]; s.style.left=Math.random()*100+'vw'; s.style.fontSize=(10+Math.random()*12)+'px'; s.style.opacity=(0.4+Math.random()*0.5); s.style.animationDuration=(6+Math.random()*6)+'s'; s.style.animationDelay=(Math.random()*5)+'s'; cont.appendChild(s); }
@@ -288,7 +376,6 @@ function actualizarCountdown(){
 actualizarCountdown(); setInterval(actualizarCountdown,1000);
 
 let nombre="", votos={};
-// Buscador para tu propio nombre
 crearBuscador(document.getElementById('nombre'), document.getElementById('suggest-nombre'));
 
 function renderCats(){
@@ -298,9 +385,7 @@ function renderCats(){
     div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><div class="search-wrap"><input id="input-${i}" placeholder="🔍 Escribe para buscar en Teams..." value="${votos[cat.id]||''}" autocomplete="off"><div class="suggest" id="suggest-${i}"></div></div><div class="search-hint">Escribe y elige de la lista, o escribe manual.</div>`;
     cont.appendChild(div);
     const inputEl = div.querySelector('input'); const suggestEl = div.querySelector('.suggest');
-    crearBuscador(inputEl, suggestEl, (seleccionado)=>{
-      if(seleccionado){ votos[cat.id]=seleccionado; div.classList.add('filled'); actualizarProgreso(); }
-    });
+    crearBuscador(inputEl, suggestEl, (seleccionado)=>{ if(seleccionado){ votos[cat.id]=seleccionado; div.classList.add('filled'); actualizarProgreso(); } });
     inputEl.addEventListener('input', ()=>{
       const val=inputEl.value.trim();
       if(val) votos[cat.id]=val; else delete votos[cat.id];
@@ -328,7 +413,6 @@ document.getElementById('btnStart').onclick = async ()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede votar el 12 de Diciembre'); return; }
   let nombreEscrito = document.getElementById('nombre').value.trim();
   if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
-  // Corrige automáticamente a nombre oficial de Teams si lo encuentra
   nombre = corregirATeams(nombreEscrito);
   document.getElementById('nombre').value = nombre;
   if(!MODO_TEST){
@@ -349,7 +433,6 @@ document.getElementById('btnVolver').onclick = ()=>{ pararMusica(); document.get
 
 document.getElementById('btnEnviar').onclick = ()=>{
   if(Object.keys(votos).length < 10){ alert('Completa las 10 categorías'); return; }
-  // Corrige todos los votos a nombre oficial de Teams antes de enviar
   let votosCorregidos = {};
   for(let cat of CATEGORIAS){
     let v = votos[cat.id] || "";
