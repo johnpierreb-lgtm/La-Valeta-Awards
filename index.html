@@ -19,6 +19,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .btn-red{background:#C1272D;color:#fff}
 .btn-white{background:#fff;color:#0F1E3D;border:1px solid #ddd}
 .btn-green{background:#1E7A4C;color:#fff}
+.btn-gold{background:#FFD700;color:#000}
 .btn:disabled{background:#ccc;cursor:not-allowed}
 .countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
 .snowflake{position:fixed;top:-20px;color:#fff;font-size:18px;opacity:.9;pointer-events:none;z-index:1;animation:caer linear infinite}
@@ -35,13 +36,21 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .rules-box{background:#F2F6FC;border:2px solid #0F1E3D;border-radius:14px;padding:15px;margin:15px 0;text-align:left}
 .rules-box h3{margin:0 0 10px 0;color:#0F1E3D;text-align:center}
 .rules-box p{margin:7px 0;font-size:14px;color:#222}
-.leader{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
-.leader b{color:#C1272D}
 .confetti{position:fixed;top:-10px;width:10px;height:10px;z-index:999;pointer-events:none;animation:confettiFall linear forwards}
 .test-badge{background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;display:inline-block;margin-top:6px}
+.teams-hint{background:#FFF3CD;border:1px solid #FFD700;border-radius:10px;padding:10px;font-size:13px;color:#664d03;margin-top:8px;text-align:center}
+.winner-card{background:#FFF8E6;border:2px solid #FFD700;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center}
+.winner-card b{color:#C1272D;font-size:16px}
+.music-note{font-size:11px;color:#888;text-align:center;margin-top:4px}
 </style>
 </head>
 <body>
+<!-- ===== 2 CANCIONES - SUBE TUS ARCHIVOS CON ESTOS NOMBRES EXACTOS ===== -->
+<!-- Canción 1: Suena al hacer click en EMPEZAR A VOTAR -->
+<audio id="songVotar" loop><source src="votacion.mp3" type="audio/mpeg"></audio>
+<!-- Canción 2: Suena al hacer click en VER GANADORES -->
+<audio id="songGanadores" loop><source src="ganadores.mp3" type="audio/mpeg"></audio>
+
 <div id="nieve"></div>
 <div id="confettiBox"></div>
 <div class="game">
@@ -53,7 +62,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
   </div>
   <div class="countdown" id="countdown">Cargando...</div>
 
-  <!-- PANTALLA 1: NOMBRE -->
+  <!-- PANTALLA 1 -->
   <div class="screen active" id="s1">
     <div id="bloqueoHora" style="display:none;text-align:center">
       <h2 id="tituloBloqueo">⏰ ¡Votación Terminada!</h2>
@@ -62,49 +71,58 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <div id="formInicio">
       <h3 style="text-align:center">🏆 ¡Es hora de votar! 🏆</h3>
       <p style="color:#666;font-size:14px;text-align:center">Escribe tu nombre y luego nomina a quien tú quieras en cada categoría. ¡No hay lista, tú decides!</p>
-      <input id="nombre" placeholder="Ej: Juan Perez" style="margin-bottom:10px">
-      <button class="btn btn-red" id="btnStart">🗳️ EMPEZAR A VOTAR</button>
+      <label style="font-weight:800;font-size:14px;display:block;margin-top:14px">👤 Tu nombre como aparece en Teams</label>
+      <input id="nombre" placeholder="Ej: John Pierre Barandiaran" autocomplete="off">
+      <div class="teams-hint">⚠️ <b>IMPORTANTE:</b> Coloca tu nombre <b>exactamente como aparece en Teams</b>, con nombre y apellido. Así podremos validar tu voto.</div>
+      <button class="btn btn-red" id="btnStart">🗳️ EMPEZAR A VOTAR 🎵</button>
+      <p class="music-note">🎵 Al hacer click sonará la música de votación</p>
       <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
       <div class="rules-box">
         <h3>📖 CÓMO VOTAR</h3>
-        <p>✍️ <b>Escribe el nombre:</b> No hay lista, escribe el nombre de la persona que tú creas que merece el premio.</p>
+        <p>✍️ <b>Escribe el nombre:</b> No hay lista, escribe el nombre de la persona que tú creas que merece el premio, también como aparece en Teams.</p>
         <p>🏆 <b>10 categorías:</b> Tienes que completar las 10 para enviar tu voto.</p>
         <p>🔒 <b>Solo 1 voto</b> por persona. No puedes votar 2 veces.</p>
         <p>📅 <b>Solo 12 de Diciembre</b> hasta las 11:59 PM.</p>
-        <p>🎉 <b>Resultados:</b> Se revelan cuando termine la votación.</p>
+        <p>🎉 <b>Resultados:</b> Se revelan a medianoche, haciendo click en Ganadores.</p>
       </div>
     </div>
+    <!-- BOTÓN GANADORES - SOLO A MEDIANOCHE -->
+    <div id="ganadoresSection" style="display:none;margin-top:20px">
+      <button class="btn btn-gold" id="btnVerGanadores">🏆 VER GANADORES 🎵</button>
+      <p class="music-note">🎵 Al hacer click sonará la música de ganadores</p>
+      <div id="listaGanadores" style="display:none;margin-top:15px"></div>
+    </div>
     <div id="ranking" style="margin-top:20px">
-      <div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px"><b>🔒 Resultados ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán cuando termine la votación.</span></div>
+      <div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px"><b>🔒 Resultados ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán a medianoche haciendo click en Ganadores.</span></div>
     </div>
   </div>
 
-  <!-- PANTALLA 2: VOTACIÓN -->
+  <!-- PANTALLA 2 -->
   <div class="screen" id="s2">
     <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D"><span>🗳️ Tu Votación</span><span id="infoNombre"></span></div>
     <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
     <p style="text-align:center;font-weight:800;margin:0" id="progressText">0 / 10 completadas</p>
-    <p style="text-align:center;color:#888;font-size:12px">Escribe el nombre de la persona que nominas en cada categoría.</p>
+    <p style="text-align:center;color:#888;font-size:12px">Escribe el nombre de la persona que nominas en cada categoría, como aparece en Teams.</p>
     <div id="cats"></div>
     <button class="btn btn-green" id="btnEnviar" disabled>🏆 ENVIAR MIS 10 VOTOS</button>
     <button class="btn btn-white" id="btnVolver">⬅ Volver</button>
   </div>
 
-  <!-- PANTALLA 3: GRACIAS -->
+  <!-- PANTALLA 3 -->
   <div class="screen" id="s3">
     <h2 style="text-align:center">🎉 ¡Gracias por votar! 🎉</h2>
     <h3 style="text-align:center" id="finalMsg"></h3>
-    <p style="text-align:center;color:#666">Tus 10 votos ya fueron guardados.</p>
+    <p style="text-align:center;color:#666">Tus 10 votos ya fueron guardados en el Excel.</p>
     <p id="msgGuardado" style="text-align:center;color:#1E7A4C;font-weight:800"></p>
     <div id="resumenVotos" style="background:#F2F6FC;border-radius:14px;padding:15px;margin-top:15px;font-size:14px;line-height:1.8"></div>
-    <button class="btn btn-white" onclick="location.reload()">Ver Resultados</button>
+    <button class="btn btn-white" onclick="location.reload()">Volver</button>
   </div>
 </div>
 
 <script>
 // ============ CONFIGURACIÓN ============
-// PONLO EN true PARA PROBAR AHORA, EN false PARA QUE SOLO ABRA EL 12 DE DICIEMBRE
 const MODO_TEST = true;
+// TU SCRIPT DE EXCEL QUE YA TIENES - NO LO CAMBIÉ
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
 const CATEGORIAS = [
@@ -120,6 +138,14 @@ const CATEGORIAS = [
   { id:"Tea Spiller", emoji:"🍵", titulo:"Tea Spiller", desc:"La persona que sabe todos los chismes antes que nadie. Se entera de todo." }
 ];
 
+// ===== MÚSICA - 2 CANCIONES =====
+const songVotar = document.getElementById('songVotar');
+const songGanadores = document.getElementById('songGanadores');
+songVotar.volume = 0.4; songGanadores.volume = 0.4;
+function pararMusica(){ songVotar.pause(); songGanadores.pause(); }
+function sonarVotar(){ pararMusica(); songVotar.currentTime=0; songVotar.play().catch(()=>{}); }
+function sonarGanadores(){ pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
+
 async function enviarASheet(payload){
   try{
     const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&concurso=dia12&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
@@ -127,7 +153,7 @@ async function enviarASheet(payload){
   }catch(e){}
 }
 
-// NIEVE - MISMA ANIMACIÓN QUE DÍA 9
+// NIEVE
 (function(){
   const cont = document.getElementById('nieve');
   const copos = ['❄','❅','❆'];
@@ -143,7 +169,6 @@ async function enviarASheet(payload){
     cont.appendChild(s);
   }
 })();
-
 function lanzarConfetti(){
   const colores=['#C1272D','#2EB872','#FFD700','#0F1E3D','#FF69B4'];
   const box=document.getElementById('confettiBox');
@@ -167,13 +192,27 @@ function estadoConcurso(){
   if(h < new Date(h.getFullYear(),11,12)) return 'NO_ABRE';
   return 'CERRADO';
 }
+// GANADORES SE VEN A MEDIANOCHE (13 Dic 00:00)
+function esMedianocheGanadores(){
+  if(MODO_TEST) return true; // En TEST siempre se ve para que pruebes
+  const h = horaPeru();
+  const medianoche = new Date(h.getFullYear(),11,13,0,0,0);
+  return h >= medianoche;
+}
 function actualizarCountdown(){
   const estado = estadoConcurso();
   const el = document.getElementById('countdown');
   if(MODO_TEST) document.getElementById('testBadge').style.display='inline-block';
   if(estado==='ABIERTO'){ el.textContent = MODO_TEST ? '🧪 MODO TEST - Votación abierta para pruebas' : '⏰ Cierra hoy 12 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
   else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 12 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='La votación abre solo el 12 de Diciembre.'; }
-  else { el.textContent='⏰ VOTACIÓN CERRADA - 12 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Votación Terminada!'; document.getElementById('textoBloqueo').textContent='Estos son los resultados:'; }
+  else { el.textContent='⏰ VOTACIÓN CERRADA - 12 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Votación Terminada!'; document.getElementById('textoBloqueo').textContent='Haz click en Ganadores para ver los resultados:'; }
+  // Mostrar botón de ganadores solo a medianoche
+  if(esMedianocheGanadores()){
+    document.getElementById('ganadoresSection').style.display='block';
+    document.getElementById('ranking').style.display='none';
+  } else {
+    document.getElementById('ganadoresSection').style.display='none';
+  }
 }
 actualizarCountdown(); setInterval(actualizarCountdown,1000);
 
@@ -185,7 +224,7 @@ function renderCats(){
   CATEGORIAS.forEach((cat,i)=>{
     const div=document.createElement('div');
     div.className='cat-card'+(votos[cat.id] ? ' filled' : '');
-    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><input id="input-${i}" placeholder="Escribe el nombre de la persona..." value="${votos[cat.id]||''}" autocomplete="off">`;
+    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><input id="input-${i}" placeholder="Nombre como aparece en Teams..." value="${votos[cat.id]||''}" autocomplete="off">`;
     cont.appendChild(div);
     div.querySelector('input').addEventListener('input', (e)=>{
       const val=e.target.value.trim();
@@ -203,10 +242,12 @@ function actualizarProgreso(){
   document.getElementById('btnEnviar').disabled = total < 10;
 }
 
+// BOTÓN EMPEZAR A VOTAR - SUENA CANCIÓN 1
 document.getElementById('btnStart').onclick = async ()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede votar el 12 de Diciembre'); return; }
   nombre = document.getElementById('nombre').value.trim();
-  if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
+  // Validar que sea nombre como en Teams: nombre + apellido
+  if(nombre.length<3 || !nombre.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
   if(!MODO_TEST){
     try{
       const r = await fetch(SCRIPT_URL + '?concurso=dia12&check='+encodeURIComponent(nombre)+'&t='+Date.now());
@@ -214,6 +255,7 @@ document.getElementById('btnStart').onclick = async ()=>{
       if(d.existe){ document.getElementById('msg1').textContent='❌ Este nombre ya votó.'; return; }
     }catch(e){}
   }
+  sonarVotar(); // 🎵 CANCIÓN 1
   document.getElementById('s1').classList.remove('active');
   document.getElementById('s2').classList.add('active');
   document.getElementById('infoNombre').textContent = nombre;
@@ -221,21 +263,23 @@ document.getElementById('btnStart').onclick = async ()=>{
   renderCats();
   window.scrollTo({top:0, behavior:'smooth'});
 };
-document.getElementById('btnVolver').onclick = ()=>{
-  document.getElementById('s2').classList.remove('active');
-  document.getElementById('s1').classList.add('active');
-};
+document.getElementById('btnVolver').onclick = ()=>{ pararMusica(); document.getElementById('s2').classList.remove('active'); document.getElementById('s1').classList.add('active'); };
 
 document.getElementById('btnEnviar').onclick = ()=>{
   if(Object.keys(votos).length < 10){ alert('Completa las 10 categorías'); return; }
+  // Validar que las nominaciones también tengan nombre y apellido
+  for(let cat of CATEGORIAS){
+    if(!votos[cat.id].includes(' ')){ alert('⚠️ En "'+cat.titulo+'" escribe el nombre completo como aparece en Teams'); return; }
+  }
   if(!confirm('¿Ya estás seguro de tus 10 votos? No podrás cambiarlos.')) return;
   let resumen = '';
   CATEGORIAS.forEach(cat=>{ resumen += cat.titulo + ': ' + votos[cat.id] + ' | '; });
+  // SE VA A TU EXCEL QUE YA TIENES
   enviarASheet({tipoConcurso:'DIA12_VOTOS', nombre:nombre, puntaje:10, guess: resumen, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
   document.getElementById('s2').classList.remove('active');
   document.getElementById('s3').classList.add('active');
   document.getElementById('finalMsg').textContent = nombre + ' - ¡Votaste por los 10 premios!';
-  document.getElementById('msgGuardado').textContent = '✅ Votos guardados';
+  document.getElementById('msgGuardado').textContent = '✅ Votos guardados en el Excel';
   let html='';
   CATEGORIAS.forEach(cat=>{ html += `<b>${cat.emoji} ${cat.titulo}:</b> ${votos[cat.id]}<br>`; });
   document.getElementById('resumenVotos').innerHTML = html;
@@ -243,18 +287,42 @@ document.getElementById('btnEnviar').onclick = ()=>{
   window.scrollTo({top:0, behavior:'smooth'});
 };
 
-async function loadRanking(){
+// BOTÓN VER GANADORES - SUENA CANCIÓN 2 + MUESTRA LISTA A MEDIANOCHE
+document.getElementById('btnVerGanadores').onclick = async ()=>{
+  if(!esMedianocheGanadores()){ alert('Los ganadores se revelan a medianoche'); return; }
+  sonarGanadores(); // 🎵 CANCIÓN 2
+  lanzarConfetti();
+  const box=document.getElementById('listaGanadores');
+  box.style.display='block';
+  box.innerHTML='<p style="text-align:center">🎵 Cargando ganadores...</p>';
   try{
     const r=await fetch(SCRIPT_URL+'?concurso=dia12&t='+Date.now());
     let data=await r.json(); if(data.data) data=data.data;
-    if(!Array.isArray(data)) return;
-    if(data.length===0) return;
-    if(estadoConcurso()!=='CERRADO'){
-      document.getElementById('ranking').innerHTML = '<div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px;margin-top:15px"><b>🔒 Resultados ocultos</b><br><span style="color:#666;font-size:13px">'+data.length+' personas ya votaron. Se revelarán al cerrar.</span></div>';
-    }
-  }catch(e){}
-}
-loadRanking();
+    if(!Array.isArray(data) || data.length===0){ box.innerHTML='<p style="text-align:center;color:#666">Aún no hay votos registrados.</p>'; return; }
+    // Contar votos por categoría
+    let conteo={};
+    data.forEach(row=>{
+      const texto = row.guess || row.Guess || row.guessText || '';
+      CATEGORIAS.forEach(cat=>{
+        const m = texto.match(new RegExp(cat.titulo + ':\\s*([^|]+)'));
+        if(m){
+          const nom = m[1].trim();
+          if(!conteo[cat.id]) conteo[cat.id]={};
+          conteo[cat.id][nom]=(conteo[cat.id][nom]||0)+1;
+        }
+      });
+    });
+    let html='<h3 style="text-align:center">🏆 GANADORES - LA VALETA AWARDS 🏆</h3>';
+    CATEGORIAS.forEach(cat=>{
+      const votosCat = conteo[cat.id] || {};
+      const orden = Object.entries(votosCat).sort((a,b)=>b[1]-a[1]);
+      const ganador = orden[0] ? orden[0][0] + ' - ' + orden[0][1] + ' votos' : 'Sin votos aún';
+      html+=`<div class="winner-card"><div style="font-size:28px">${cat.emoji}</div><div style="color:#888;font-size:12px">${cat.titulo}</div><b>👑 ${ganador}</b></div>`;
+    });
+    box.innerHTML=html;
+  }catch(e){ box.innerHTML='<p style="text-align:center;color:#C1272D">Error cargando ganadores. Intenta de nuevo.</p>'; }
+  window.scrollTo({top:0, behavior:'smooth'});
+};
 </script>
 </body>
 </html>
