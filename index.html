@@ -71,11 +71,11 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
         <p>🏆 <b>10 categorías:</b> Tienes que completar las 10 para enviar tu voto.</p>
         <p>🔒 <b>Solo 1 voto</b> por persona. No puedes votar 2 veces.</p>
         <p>📅 <b>Solo 12 de Diciembre</b> hasta las 11:59 PM.</p>
-        <p>🎉 <b>Ganadores:</b> Se revelan cuando termine la votación.</p>
+        <p>🎉 <b>Resultados:</b> Se revelan cuando termine la votación.</p>
       </div>
     </div>
     <div id="ranking" style="margin-top:20px">
-      <div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px"><b>🔒 Ganadores ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán cuando termine la votación.</span></div>
+      <div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px"><b>🔒 Resultados ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán cuando termine la votación.</span></div>
     </div>
   </div>
 
@@ -84,7 +84,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D"><span>🗳️ Tu Votación</span><span id="infoNombre"></span></div>
     <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
     <p style="text-align:center;font-weight:800;margin:0" id="progressText">0 / 10 completadas</p>
-    <p style="text-align:center;color:#888;font-size:12px">Escribe el nombre de tu nominado en cada categoría.</p>
+    <p style="text-align:center;color:#888;font-size:12px">Escribe el nombre de la persona que nominas en cada categoría.</p>
     <div id="cats"></div>
     <button class="btn btn-green" id="btnEnviar" disabled>🏆 ENVIAR MIS 10 VOTOS</button>
     <button class="btn btn-white" id="btnVolver">⬅ Volver</button>
@@ -97,7 +97,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <p style="text-align:center;color:#666">Tus 10 votos ya fueron guardados.</p>
     <p id="msgGuardado" style="text-align:center;color:#1E7A4C;font-weight:800"></p>
     <div id="resumenVotos" style="background:#F2F6FC;border-radius:14px;padding:15px;margin-top:15px;font-size:14px;line-height:1.8"></div>
-    <button class="btn btn-white" onclick="location.reload()">Ver Ganadores</button>
+    <button class="btn btn-white" onclick="location.reload()">Ver Resultados</button>
   </div>
 </div>
 
@@ -108,16 +108,16 @@ const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
 const CATEGORIAS = [
-  { id:"Human Google", emoji:"🔎", titulo:"Human Google", desc:"El que sabe todo. Le preguntas algo y ya tiene la respuesta." },
-  { id:"Spreadsheet Wizard", emoji:"🧙", titulo:"Spreadsheet Wizard", desc:"El mago del Excel. Hace fórmulas que nadie entiende pero funcionan." },
-  { id:"Calm in the Chaos", emoji:"🧘", titulo:"Calm in the Chaos", desc:"El que está tranquilo aunque todo se esté cayendo. Cero estrés." },
-  { id:"In The Zone", emoji:"🎧", titulo:"In The Zone", desc:"Audífonos puestos, mundo apagado. Está en su mundo pero trabaja brutal." },
-  { id:"The Lifesaver", emoji:"🦸", titulo:"The Lifesaver", desc:"El que siempre te salva. Cuando ya no sabes qué hacer, él aparece." },
-  { id:"Snack Attack", emoji:"🍕", titulo:"Snack Attack", desc:"Siempre tiene hambre y siempre está hablando de comida." },
-  { id:"Coffee Lover", emoji:"☕", titulo:"Coffee Lover", desc:"Sin café no funciona. Vive con su taza en la mano." },
-  { id:"Early Bird", emoji:"🚀", titulo:"Early Bird", desc:"El madrugador. Ya mandó 10 mensajes a las 7 de la mañana." },
-  { id:"Meme Master", emoji:"😂", titulo:"Meme Master", desc:"El que tiene el meme perfecto para cada momento." },
-  { id:"Tea Spiller", emoji:"🍵", titulo:"Tea Spiller", desc:"El que sabe todos los chismes antes que todos. Se entera de todo." }
+  { id:"Human Google", emoji:"🔎", titulo:"Human Google", desc:"La persona que sabe todo. Le preguntas algo y ya tiene la respuesta." },
+  { id:"Spreadsheet Wizard", emoji:"🧙", titulo:"Spreadsheet Wizard", desc:"La persona experta en Excel. Hace fórmulas que nadie entiende pero funcionan." },
+  { id:"Calm in the Chaos", emoji:"🧘", titulo:"Calm in the Chaos", desc:"La persona que mantiene la calma aunque todo se esté cayendo. Cero estrés." },
+  { id:"In The Zone", emoji:"🎧", titulo:"In The Zone", desc:"La persona que con audífonos puestos, mundo apagado. Está en su mundo pero trabaja brutal." },
+  { id:"The Lifesaver", emoji:"🦸", titulo:"The Lifesaver", desc:"La persona que siempre ayuda a salvar el día. Cuando ya no sabes qué hacer, aparece." },
+  { id:"Snack Attack", emoji:"🍕", titulo:"Snack Attack", desc:"La persona que siempre tiene hambre y siempre está hablando de comida." },
+  { id:"Coffee Lover", emoji:"☕", titulo:"Coffee Lover", desc:"La persona que no funciona sin café. Vive con su taza en la mano." },
+  { id:"Early Bird", emoji:"🚀", titulo:"Early Bird", desc:"La persona madrugadora. Ya envió 10 mensajes a las 7 de la mañana." },
+  { id:"Meme Master", emoji:"😂", titulo:"Meme Master", desc:"La persona que tiene el meme perfecto para cada momento." },
+  { id:"Tea Spiller", emoji:"🍵", titulo:"Tea Spiller", desc:"La persona que sabe todos los chismes antes que nadie. Se entera de todo." }
 ];
 
 async function enviarASheet(payload){
@@ -173,7 +173,7 @@ function actualizarCountdown(){
   if(MODO_TEST) document.getElementById('testBadge').style.display='inline-block';
   if(estado==='ABIERTO'){ el.textContent = MODO_TEST ? '🧪 MODO TEST - Votación abierta para pruebas' : '⏰ Cierra hoy 12 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
   else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 12 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='La votación abre solo el 12 de Diciembre.'; }
-  else { el.textContent='⏰ VOTACIÓN CERRADA - 12 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Votación Terminada!'; document.getElementById('textoBloqueo').textContent='Estos son los ganadores:'; }
+  else { el.textContent='⏰ VOTACIÓN CERRADA - 12 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Votación Terminada!'; document.getElementById('textoBloqueo').textContent='Estos son los resultados:'; }
 }
 actualizarCountdown(); setInterval(actualizarCountdown,1000);
 
@@ -185,7 +185,7 @@ function renderCats(){
   CATEGORIAS.forEach((cat,i)=>{
     const div=document.createElement('div');
     div.className='cat-card'+(votos[cat.id] ? ' filled' : '');
-    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><input id="input-${i}" placeholder="Escribe el nombre..." value="${votos[cat.id]||''}" autocomplete="off">`;
+    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><input id="input-${i}" placeholder="Escribe el nombre de la persona..." value="${votos[cat.id]||''}" autocomplete="off">`;
     cont.appendChild(div);
     div.querySelector('input').addEventListener('input', (e)=>{
       const val=e.target.value.trim();
@@ -207,7 +207,6 @@ document.getElementById('btnStart').onclick = async ()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede votar el 12 de Diciembre'); return; }
   nombre = document.getElementById('nombre').value.trim();
   if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
-  // Si ya votó, no lo deja votar de nuevo (excepto en TEST)
   if(!MODO_TEST){
     try{
       const r = await fetch(SCRIPT_URL + '?concurso=dia12&check='+encodeURIComponent(nombre)+'&t='+Date.now());
@@ -230,7 +229,6 @@ document.getElementById('btnVolver').onclick = ()=>{
 document.getElementById('btnEnviar').onclick = ()=>{
   if(Object.keys(votos).length < 10){ alert('Completa las 10 categorías'); return; }
   if(!confirm('¿Ya estás seguro de tus 10 votos? No podrás cambiarlos.')) return;
-  // Armar resumen para el Sheet
   let resumen = '';
   CATEGORIAS.forEach(cat=>{ resumen += cat.titulo + ': ' + votos[cat.id] + ' | '; });
   enviarASheet({tipoConcurso:'DIA12_VOTOS', nombre:nombre, puntaje:10, guess: resumen, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
@@ -252,7 +250,7 @@ async function loadRanking(){
     if(!Array.isArray(data)) return;
     if(data.length===0) return;
     if(estadoConcurso()!=='CERRADO'){
-      document.getElementById('ranking').innerHTML = '<div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px;margin-top:15px"><b>🔒 Ganadores ocultos</b><br><span style="color:#666;font-size:13px">'+data.length+' personas ya votaron. Se revelarán al cerrar.</span></div>';
+      document.getElementById('ranking').innerHTML = '<div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px;margin-top:15px"><b>🔒 Resultados ocultos</b><br><span style="color:#666;font-size:13px">'+data.length+' personas ya votaron. Se revelarán al cerrar.</span></div>';
     }
   }catch(e){}
 }
